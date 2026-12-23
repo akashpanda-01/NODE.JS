@@ -53,36 +53,69 @@ requestRouter.post(
   async (req, res) => {
     try {
       const loggedInUser = req.user;
-      const { status, requestId } = req.params;
-
+      const { requestId, status } = req.params;
       const allowedStatus = ["accepted", "rejected"];
       if (!allowedStatus.includes(status)) {
-        return res.status(404).json({ message: "Invalid Status Type" }, status);
+        return res.status(404).json({ message: "Status not Allowed", status });
       }
-
-      const data1 = await ConnectionRequest.find({});
-      console.log(data1); 
-
       const connectionRequest = await ConnectionRequest.findOne({
         _id: requestId,
-        toUserId: loggedInUser,
+        toUserId: loggedInUser._id,
         status: "interested",
       });
-      if(!connectionRequest){
-        return res.status(404).json({message: "Connection Request not Found"});
-      };
+      if (!connectionRequest) {
+        return res
+          .status(404)
+          .json({ message: "Connection Request Not Found" });
+      }
 
       connectionRequest.status = status;
       const data = await connectionRequest.save();
-
-      res.json({message: `Request ${data.status}`}, data);
-
+      res.json({ message: "Connection Request " + status, data });
     } catch (err) {
-      res.status(404).json({ message: "Something Went Wrong"}, err.message);
+      console.log(err);
+      return res
+        .status(400)
+        .json({ message: "Somehting Went Wrong", error: err.message });
     }
   },
 );
 
+// requestRouter.post(
+//   "/request/review/:status/:requestId",
+//   userAuth,
+//   async (req, res) => {
+//     try {
+//       const loggedInUser = req.user;
+//       const { status, requestId } = req.params;
+
+//       const allowedStatus = ["accepted", "rejected"];
+//       if (!allowedStatus.includes(status)) {
+//         return res.status(404).json({ message: "Invalid Status Type" }, status);
+//       }
+
+//       const data1 = await ConnectionRequest.find({});
+//       console.log(data1);
+
+//       const connectionRequest = await ConnectionRequest.findOne({
+//         _id: requestId,
+//         toUserId: loggedInUser,
+//         status: "interested",
+//       });
+//       if(!connectionRequest){
+//         return res.status(404).json({message: "Connection Request not Found"});
+//       };
+
+//       connectionRequest.status = status;
+//       const data = await connectionRequest.save();
+
+//       res.json({message: `Request ${data.status}`}, data);
+
+//     } catch (err) {
+//       res.status(404).json({ message: "Something Went Wrong"}, err.message);
+//     }
+//   },
+// );
 // requestRouter.post(
 //   "/request/send/:status/:toUserId",
 //   userAuth,

@@ -60,6 +60,8 @@ const validateRequestData = (req, res) => {
   };
 
 };
+
+
 module.exports = {
   validationSignUpData,
   validateEditProfileData,

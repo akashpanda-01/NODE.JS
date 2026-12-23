@@ -1,7 +1,6 @@
 const express = require("express");
 const app = express();
 const connectDB = require("./config/database.js");
-const User = require("./models/user.js");
 const cookieParser = require("cookie-parser");
 const { authRouter } = require("./routes/auth.js");
 const { profileRouter } = require("./routes/profile.js");
@@ -96,50 +95,50 @@ app.use("/", userRouter);
 //   }
 // });
 
-app.post("/user", async (req, res) => {
-  const userData = req.body;
-  try {
-    if (!userData.firstName) {
-      throw new Error("Please Provide FirstName");
-    }
-    // if(!userData.emailId){
-    //   throw new Error("Please Provide EmailId");
-    // }
-    if (userData.skills?.length > 5) {
-      throw new Error("Skills Can not Be More Than 5");
-    }
+// app.post("/user", async (req, res) => {
+//   const userData = req.body;
+//   try {
+//     if (!userData.firstName) {
+//       throw new Error("Please Provide FirstName");
+//     }
+//     // if(!userData.emailId){
+//     //   throw new Error("Please Provide EmailId");
+//     // }
+//     if (userData.skills?.length > 5) {
+//       throw new Error("Skills Can not Be More Than 5");
+//     }
 
-    const user = new User(userData);
-    await user.save();
-    res.send("User Saved..");
-  } catch (err) {
-    res.status(401).send(err.message);
-  }
-});
+//     const user = new User(userData);
+//     await user.save();
+//     res.send("User Saved..");
+//   } catch (err) {
+//     res.status(401).send(err.message);
+//   }
+// });
 
-app.patch("/user/:userId", async (req, res) => {
-  const userId = req.params.userId;
-  const data = req.body;
-  try {
-    const ALLOWED_UPDATES = ["about", "gender", "password", "skills"];
+// app.patch("/user/:userId", async (req, res) => {
+//   const userId = req.params.userId;
+//   const data = req.body;
+//   try {
+//     const ALLOWED_UPDATES = ["about", "gender", "password", "skills"];
 
-    const isUpdateAllowed = Object.keys(data).every((key) =>
-      ALLOWED_UPDATES.includes(key),
-    );
-    if (!isUpdateAllowed) {
-      throw new Error("Update Not Allowed");
-    }
-    if (data.skills?.length > 5) {
-      throw new Error("Skills can Not Be More Than 5");
-    }
-    const user = await User.findByIdAndUpdate(userId, data, {
-      runValidators: true,
-    });
-    res.send("Updated SuccessFully");
-  } catch (err) {
-    res.send(err.message);
-  }
-});
+//     const isUpdateAllowed = Object.keys(data).every((key) =>
+//       ALLOWED_UPDATES.includes(key),
+//     );
+//     if (!isUpdateAllowed) {
+//       throw new Error("Update Not Allowed");
+//     }
+//     if (data.skills?.length > 5) {
+//       throw new Error("Skills can Not Be More Than 5");
+//     }
+//     const user = await User.findByIdAndUpdate(userId, data, {
+//       runValidators: true,
+//     });
+//     res.send("Updated SuccessFully");
+//   } catch (err) {
+//     res.send(err.message);
+//   }
+// });
 
 // GOOD WAY FIRST CONNECT TO DATABASE THEN LISTEN REQUESTS
 connectDB()
